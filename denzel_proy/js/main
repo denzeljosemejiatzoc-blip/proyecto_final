@@ -1,0 +1,39 @@
+// js/main.js
+document.addEventListener('DOMContentLoaded', ()=> {
+  // simple carousel auto scroll for first .carousel found
+  const car = document.querySelector('.carousel');
+  if (car) {
+    let interval = setInterval(()=> {
+      if (car.scrollLeft + car.clientWidth >= car.scrollWidth - 5) car.scrollTo({left:0, behavior:'smooth'});
+      else car.scrollBy({left: car.clientWidth * 0.6, behavior:'smooth'});
+    }, 2800);
+    car.addEventListener('mouseenter', ()=> clearInterval(interval));
+    car.addEventListener('mouseleave', ()=> {
+      interval = setInterval(()=> {
+        if (car.scrollLeft + car.clientWidth >= car.scrollWidth - 5) car.scrollTo({left:0, behavior:'smooth'});
+        else car.scrollBy({left: car.clientWidth * 0.6, behavior:'smooth'});
+      }, 2800);
+    });
+  }
+
+  // modal open/close product detail
+  document.querySelectorAll('.product, .card').forEach(el => {
+    el.addEventListener('click', (e)=>{
+      const id = el.dataset.id;
+      if (!id) return;
+      // fetch detail via data attributes in DOM or via AJAX. Here we assume detail embedded in dataset
+      const modal = document.getElementById('productModal');
+      if (!modal) return;
+      // populate
+      modal.querySelector('.modal-img').src = el.querySelector('img')?.src || '';
+      modal.querySelector('.modal-title').textContent = el.querySelector('.title')?.textContent || el.querySelector('h3')?.textContent || '';
+      modal.querySelector('.modal-desc').textContent = el.dataset.desc || '';
+      modal.querySelector('.modal-req').textContent = el.dataset.req || 'No hay requisitos.';
+      modal.querySelector('.modal-price').textContent = el.dataset.price || '';
+      modal.querySelector('input[name="juego_id"]').value = id;
+      modal.style.display = 'block';
+    });
+  });
+  const close = document.querySelectorAll('.modal .close');
+  close.forEach(b=> b.addEventListener('click', ()=> document.getElementById('productModal').style.display = 'none'));
+});
